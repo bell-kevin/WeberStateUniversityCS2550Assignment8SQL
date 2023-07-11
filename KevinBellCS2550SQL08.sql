@@ -123,3 +123,40 @@ ORDER BY
     s.studentid;
 
 --5
+SELECT
+    p.city,
+    p.state  AS st,
+    COUNT(*) AS numprofessors
+FROM
+         professor p
+    INNER JOIN sections sec ON sec.professorid = p.professorid
+    INNER JOIN courses  c ON c.courseid = sec.courseid
+WHERE
+    c.subjectcode = 'NET'
+GROUP BY
+    p.city,
+    p.state
+HAVING
+    COUNT(*) = (
+        SELECT
+            MAX(prof_count)
+        FROM
+            (
+                SELECT
+                    COUNT(*) AS prof_count
+                FROM
+                         professor p
+                    INNER JOIN sections sec ON sec.professorid = p.professorid
+                    INNER JOIN courses  c ON c.courseid = sec.courseid
+                WHERE
+                    c.subjectcode = 'NET'
+                GROUP BY
+                    p.city,
+                    p.state
+            )
+    )
+ORDER BY
+    p.city,
+    p.state;
+
+--6
