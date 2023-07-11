@@ -28,3 +28,24 @@ ORDER BY
     firstname;
 
 --2
+SELECT
+    c.subjectdescription,
+    c.coursenumber as cours,
+    c.subjectcode as subj,
+    sec.capacity,
+    sec.sectionid
+FROM
+         courses c
+    INNER JOIN sections sec ON sec.courseid = c.courseid
+WHERE
+    sec.sectionstartdate = (
+        SELECT
+            MAX(sectionstartdate)
+        FROM
+            sections
+    )
+ORDER BY
+    c.subjectcode,
+    c.coursenumber;
+
+--3
