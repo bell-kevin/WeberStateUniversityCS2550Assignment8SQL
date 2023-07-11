@@ -197,3 +197,30 @@ ORDER BY
     s.lastname;
 
 --7
+SELECT DISTINCT
+    s.studentid,
+    s.firstname,
+    s.lastname
+FROM
+         students s
+    INNER JOIN registration r ON r.studentid = s.studentid
+    INNER JOIN sections     sec ON sec.sectionid = r.sectionid
+    INNER JOIN courses      c ON c.courseid = sec.courseid
+WHERE
+        c.subjectcode = 'WEB'
+    AND s.studentid NOT IN (
+        SELECT
+            s.studentid
+        FROM
+                 students s
+            INNER JOIN registration r ON r.studentid = s.studentid
+            INNER JOIN sections     sec ON sec.sectionid = r.sectionid
+            INNER JOIN courses      c ON c.courseid = sec.courseid
+        WHERE
+            c.subjectcode IN ( 'CS', 'NET' )
+    )
+ORDER BY
+    s.lastname,
+    s.firstname;
+
+--8
