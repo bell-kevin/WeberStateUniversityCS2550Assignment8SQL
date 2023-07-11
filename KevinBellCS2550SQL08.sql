@@ -286,3 +286,34 @@ ORDER BY
     sec.sectionid;
 
 --10
+SELECT DISTINCT
+    s.firstname,
+    s.lastname,
+    s.city,
+    s.state as st,
+    s.zip,
+    s.phone
+FROM
+         students s
+    INNER JOIN registration r ON r.studentid = s.studentid
+    INNER JOIN sections     sec ON sec.sectionid = r.sectionid
+    INNER JOIN courses      c ON c.courseid = sec.courseid
+WHERE
+        c.subjectcode = 'CS'
+    AND s.studentid IN (
+        SELECT
+            s.studentid
+        FROM
+                 students s
+            INNER JOIN registration r ON r.studentid = s.studentid
+            INNER JOIN sections     sec ON sec.sectionid = r.sectionid
+            INNER JOIN courses      c ON c.courseid = sec.courseid
+        WHERE
+            c.subjectcode IN ( 'CHNS', 'FRCH', 'GRMN', 'ITLN', 'JPNS',
+                               'PTGS', 'SPAN' )
+    )
+ORDER BY
+    s.state,
+    s.city,
+    s.lastname,
+    s.firstname;
