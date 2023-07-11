@@ -224,3 +224,45 @@ ORDER BY
     s.firstname;
 
 --8
+SELECT
+    s.firstname,
+    s.lastname,
+    r.sectionid,
+    c.subjectcode  AS subj,
+    c.coursenumber AS cours
+FROM
+         students s
+    INNER JOIN registration r ON r.studentid = s.studentid
+    INNER JOIN sections     sec ON sec.sectionid = r.sectionid
+    INNER JOIN courses      c ON c.courseid = sec.courseid
+WHERE
+        c.subjectcode = 'CS'
+    AND r.sectionid = (
+        SELECT
+            sectionid
+        FROM
+            (
+                SELECT
+                    r.sectionid,
+                    COUNT(*) AS student_count
+                FROM
+                         registration r
+                    INNER JOIN sections sec ON sec.sectionid = r.sectionid
+                    INNER JOIN courses  c ON c.courseid = sec.courseid
+                WHERE
+                    c.subjectcode = 'CS'
+                GROUP BY
+                    r.sectionid
+                ORDER BY
+                    student_count DESC
+            )
+        WHERE
+            ROWNUM = 1
+    )
+ORDER BY
+    s.firstname,
+    s.lastname;
+
+--9
+
+--10
