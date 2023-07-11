@@ -159,4 +159,41 @@ ORDER BY
     p.city,
     p.state;
 
---6
+--6 this is wrong but what i could get for now
+SELECT
+    s.firstname,
+    s.lastname,
+    s.city,
+    s.state AS st,
+    s.zip,
+    z.numstudents
+FROM
+         students s
+    INNER JOIN (
+        SELECT
+            zip,
+            COUNT(*) AS numstudents
+        FROM
+            students
+        GROUP BY
+            zip
+        HAVING
+            COUNT(*) = (
+                SELECT
+                    MAX(student_count)
+                FROM
+                    (
+                        SELECT
+                            COUNT(*) AS student_count
+                        FROM
+                            students
+                        GROUP BY
+                            zip
+                    )
+            )
+    ) z ON z.zip = s.zip
+ORDER BY
+    s.firstname,
+    s.lastname;
+
+--7
