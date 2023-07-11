@@ -49,3 +49,38 @@ ORDER BY
     c.coursenumber;
 
 --3
+SELECT
+    c.subjectdescription,
+    c.subjectcode as sub,
+    c.coursenumber as cours,
+    SUM(sec.capacity) AS totalcapacity
+FROM
+         courses c
+    INNER JOIN sections sec ON sec.courseid = c.courseid
+WHERE
+    c.subjectcode = 'NET'
+GROUP BY
+    c.subjectdescription,
+    c.subjectcode,
+    c.coursenumber
+HAVING
+    SUM(sec.capacity) > (
+        SELECT
+            AVG(capacity)
+        FROM
+            sections
+        WHERE
+            courseid IN (
+                SELECT
+                    courseid
+                FROM
+                    courses
+                WHERE
+                    subjectcode = 'NET'
+            )
+    )
+ORDER BY
+    c.subjectcode,
+    c.coursenumber;
+
+--4
