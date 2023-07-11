@@ -84,3 +84,42 @@ ORDER BY
     c.coursenumber;
 
 --4
+SELECT
+    s.studentid,
+    s.firstname,
+    s.lastname,
+    COUNT(DISTINCT c.courseid) AS numberofcourses
+FROM
+         students s
+    INNER JOIN registration r ON r.studentid = s.studentid
+    INNER JOIN sections     sec ON sec.sectionid = r.sectionid
+    INNER JOIN courses      c ON c.courseid = sec.courseid
+WHERE
+    c.subjectcode = 'CS'
+GROUP BY
+    s.studentid,
+    s.firstname,
+    s.lastname
+HAVING
+    COUNT(DISTINCT c.courseid) = (
+        SELECT
+            MAX(course_count)
+        FROM
+            (
+                SELECT
+                    COUNT(DISTINCT c.courseid) AS course_count
+                FROM
+                         students s
+                    INNER JOIN registration r ON r.studentid = s.studentid
+                    INNER JOIN sections     sec ON sec.sectionid = r.sectionid
+                    INNER JOIN courses      c ON c.courseid = sec.courseid
+                WHERE
+                    c.subjectcode = 'CS'
+                GROUP BY
+                    s.studentid
+            )
+    )
+ORDER BY
+    s.studentid;
+
+--5
