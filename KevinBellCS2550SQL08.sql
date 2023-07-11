@@ -264,5 +264,25 @@ ORDER BY
     s.lastname;
 
 --9
+SELECT
+    sec.sectionid,
+    c.subjectcode  AS su,
+    c.coursenumber AS cours,
+    sec.capacity,
+    COUNT(*)       AS enrolled
+FROM
+         sections sec
+    INNER JOIN courses      c ON c.courseid = sec.courseid
+    INNER JOIN registration r ON r.sectionid = sec.sectionid
+GROUP BY
+    sec.sectionid,
+    c.subjectcode,
+    c.coursenumber,
+    sec.capacity
+HAVING
+    COUNT(*) >= sec.capacity
+ORDER BY
+    sec.capacity DESC,
+    sec.sectionid;
 
 --10
