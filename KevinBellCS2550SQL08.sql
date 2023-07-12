@@ -159,39 +159,73 @@ ORDER BY
     p.city,
     p.state;
 
---6 this is wrong but what i could get for now
-SELECT
+--6
+SELECT DISTINCT
     s.firstname,
     s.lastname,
     s.city,
-    s.state AS st,
+    s.state,
     s.zip,
-    z.numstudents
+    (
+        SELECT
+            COUNT(*)
+        FROM
+            (
+                SELECT DISTINCT
+                    s.firstname,
+                    s.lastname,
+                    s.city,
+                    s.state,
+                    s.zip
+                FROM
+                         students s
+                    INNER JOIN registration r ON r.studentid = s.studentid
+                WHERE
+                    s.zip = (
+                        SELECT
+                            s.zip
+                        FROM
+                                 students s
+                            INNER JOIN registration r ON r.studentid = s.studentid
+                        GROUP BY
+                            s.zip
+                        ORDER BY
+                            COUNT(DISTINCT s.studentid) DESC
+                        FETCH FIRST 1 ROW ONLY
+                    )
+                GROUP BY
+                    s.firstname,
+                    s.lastname,
+                    s.city,
+                    s.state,
+                    s.zip
+                ORDER BY
+                    s.firstname,
+                    s.lastname
+            )
+    ) AS "NUMSTUDENTS"
 FROM
          students s
-    INNER JOIN (
+    INNER JOIN registration r ON r.studentid = s.studentid
+WHERE
+    s.zip = (
         SELECT
-            zip,
-            COUNT(*) AS numstudents
+            s.zip
         FROM
-            students
+                 students s
+            INNER JOIN registration r ON r.studentid = s.studentid
         GROUP BY
-            zip
-        HAVING
-            COUNT(*) = (
-                SELECT
-                    MAX(student_count)
-                FROM
-                    (
-                        SELECT
-                            COUNT(*) AS student_count
-                        FROM
-                            students
-                        GROUP BY
-                            zip
-                    )
-            )
-    ) z ON z.zip = s.zip
+            s.zip
+        ORDER BY
+            COUNT(DISTINCT s.studentid) DESC
+        FETCH FIRST 1 ROW ONLY
+    )
+GROUP BY
+    s.firstname,
+    s.lastname,
+    s.city,
+    s.state,
+    s.zip
 ORDER BY
     s.firstname,
     s.lastname;
